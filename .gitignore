@@ -1,0 +1,35 @@
+# Ada/GNAT build artifacts
+obj/
+bin/
+*.o
+*.ali
+*.bexch
+
+# GNAT generated files
+b__*.ad[sb]
+*.binde
+
+# Executable
+flight_control
+
+# macOS specific
+.DS_Store
+*.dSYM/
+
+# Editor files
+*~
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Log files
+*.log
+flight_log.txt
+
+# Backup files
+*.bak
+*.orig
+
+
+

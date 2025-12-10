@@ -1,0 +1,152 @@
+-------------------------------------------------------------------------------
+--  Flight Control System - GNAT Project File
+--
+--  This project file compiles a flight control system simulation
+--  that works with GTKAda on macOS.
+--
+--  Build: gprbuild -P flight_control.gpr
+--  Clean: gprclean -P flight_control.gpr
+-------------------------------------------------------------------------------
+
+with "gtkada";
+
+project Flight_Control is
+
+   --=========================================================================
+   --  Project Type
+   --=========================================================================
+
+   type Build_Type is ("debug", "release");
+   Build : Build_Type := external ("BUILD", "debug");
+
+   --=========================================================================
+   --  Source Directories
+   --=========================================================================
+
+   for Source_Dirs use (
+      "src",
+      "src/core",
+      "src/sensors",
+      "src/control",
+      "src/tasks",
+      "src/gui",
+      "src/utils"
+   );
+
+   --=========================================================================
+   --  Output Directories
+   --=========================================================================
+
+   for Object_Dir use "obj/" & Build;
+   for Exec_Dir use "bin";
+
+   --=========================================================================
+   --  Main Program
+   --=========================================================================
+
+   for Main use ("flight_control_main.adb");
+
+   --=========================================================================
+   --  Compiler Settings
+   --=========================================================================
+
+   package Compiler is
+
+      Common_Switches := (
+         "-gnat2012",
+         "-gnatwa",
+         "-gnatf",
+         "-gnatw.X"
+      );
+
+      Debug_Switches := (
+         "-g",
+         "-O0",
+         "-gnata",
+         "-gnatVa",
+         "-gnateE",
+         "-gnatVn"
+      );
+
+      Release_Switches := (
+         "-O2",
+         "-gnatn",
+         "-gnatN"
+      );
+
+      case Build is
+         when "debug" =>
+            for Default_Switches ("Ada") use
+               Common_Switches & Debug_Switches;
+         when "release" =>
+            for Default_Switches ("Ada") use
+               Common_Switches & Release_Switches;
+      end case;
+
+   end Compiler;
+
+   --=========================================================================
+   --  Binder Settings
+   --=========================================================================
+
+   package Binder is
+      case Build is
+         when "debug" =>
+            for Default_Switches ("Ada") use (
+               "-E",
+               "-shared"
+            );
+         when "release" =>
+            for Default_Switches ("Ada") use (
+               "-shared"
+            );
+      end case;
+   end Binder;
+
+   --=========================================================================
+   --  Linker Settings
+   --=========================================================================
+
+   package Linker is
+      for Default_Switches ("Ada") use (
+         "-framework", "Cocoa"
+      );
+   end Linker;
+
+   --=========================================================================
+   --  Builder Settings
+   --=========================================================================
+
+   package Builder is
+      for Executable ("flight_control_main.adb") use "flight_control";
+
+      for Default_Switches ("Ada") use (
+         "-j0",
+         "-k",
+         "-s"
+      );
+   end Builder;
+
+   --=========================================================================
+   --  IDE Settings (GNAT Studio, VS Code, etc.)
+   --=========================================================================
+
+   package Ide is
+      for Documentation_Dir use "docs";
+      for Vcs_Kind use "Git";
+   end Ide;
+
+   --=========================================================================
+   --  Pretty Printer Settings
+   --=========================================================================
+
+   package Pretty_Printer is
+      for Default_Switches ("Ada") use (
+         "-A1",
+         "-M120",
+         "-c3",
+         "-cl3"
+      );
+   end Pretty_Printer;
+
+end Flight_Control;
